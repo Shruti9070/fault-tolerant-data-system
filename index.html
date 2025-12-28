@@ -1,0 +1,574 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fault-Tolerant Data Processing System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0;
+            min-height: 600px;
+        }
+        
+        .panel {
+            padding: 30px;
+            border-right: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .panel:last-child {
+            border-right: none;
+        }
+        
+        .panel h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.85em;
+            resize: vertical;
+            margin-bottom: 15px;
+            flex: 1;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .btn-secondary:hover {
+            background: #e8e8e8;
+            border-color: #667eea;
+        }
+        
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 107, 107, 0.4);
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 6px;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .checkbox-group label {
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .output {
+            background: #f9f9f9;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 15px;
+            overflow-y: auto;
+            flex: 1;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.85em;
+            color: #333;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        
+        .output:empty::before {
+            content: "No data loaded";
+            color: #999;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin: 2px 0;
+        }
+        
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-duplicate {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        
+        .stat-box .value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-box .label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        .event-item {
+            background: #f9f9f9;
+            border-left: 4px solid #667eea;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        
+        .event-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .event-item-hash {
+            font-family: monospace;
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .event-item-details {
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .filter-group input,
+        .filter-group select {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 0.95em;
+        }
+        
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        
+        @media (max-width: 1200px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            
+            .panel {
+                border-right: none;
+                border-bottom: 1px solid #e0e0e0;
+            }
+            
+            .panel:last-child {
+                border-bottom: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔄 Fault-Tolerant Data Processing</h1>
+            <p>Resilient event ingestion, deduplication, and aggregation</p>
+        </header>
+        
+        <div class="content">
+            <!-- LEFT PANEL: Event Submission -->
+            <div class="panel">
+                <h2>📤 Submit Event</h2>
+                
+                <div class="checkbox-group">
+                    <input type="checkbox" id="simulateFailure">
+                    <label for="simulateFailure">Simulate DB Failure</label>
+                </div>
+                
+                <textarea id="jsonInput" rows="15">{"source":"client_A","payload":{"metric":"value","amount":"1200","timestamp":"2024-01-01"}}</textarea>
+                
+                <div class="button-group">
+                    <button class="btn-primary" onclick="sendEvent()">Send Event</button>
+                    <button class="btn-secondary" onclick="loadTemplate()">Load Template</button>
+                </div>
+                
+                <div class="output" id="submitOutput"></div>
+            </div>
+            
+            <!-- MIDDLE PANEL: Statistics & Aggregation -->
+            <div class="panel">
+                <h2>📊 Statistics</h2>
+                
+                <div class="stat-grid">
+                    <div class="stat-box">
+                        <div class="value" id="statTotal">0</div>
+                        <div class="label">Total Events</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="value" id="statAmount">0</div>
+                        <div class="label">Total Amount</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="value" id="statClients">0</div>
+                        <div class="label">Unique Clients</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="value" id="statDuplicates">0</div>
+                        <div class="label">Duplicates Blocked</div>
+                    </div>
+                </div>
+                
+                <h3 style="color: #667eea; margin-bottom: 15px; font-size: 1.1em;">Aggregation by Client</h3>
+                
+                <div class="filter-group">
+                    <input type="text" id="clientFilter" placeholder="Filter by client (leave empty for all)">
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn-primary" onclick="loadAggregation()">Load Aggregation</button>
+                    <button class="btn-secondary" onclick="refreshStats()">Refresh Stats</button>
+                </div>
+                
+                <div class="output" id="aggregateOutput"></div>
+            </div>
+            
+            <!-- RIGHT PANEL: Processed Events -->
+            <div class="panel">
+                <h2>✅ Recent Events</h2>
+                
+                <div class="filter-group">
+                    <select id="statusFilter">
+                        <option value="">All Statuses</option>
+                        <option value="success">Success</option>
+                        <option value="duplicate">Duplicate</option>
+                        <option value="failed">Failed</option>
+                    </select>
+                    <input type="number" id="eventLimit" value="10" min="1" max="50" placeholder="Limit">
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn-primary" onclick="loadEvents()">Load Events</button>
+                    <button class="btn-secondary" onclick="clearDB()">Clear Database</button>
+                </div>
+                
+                <div class="output" id="eventsOutput"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '';
+        
+        // Template examples for different client formats
+        const TEMPLATES = {
+            client_A: {
+                source: "client_A",
+                payload: {
+                    metric: "value",
+                    amount: "1200",
+                    timestamp: "2024-01-01"
+                }
+            },
+            client_B: {
+                source: "client_B",
+                payload: {
+                    type: "temperature",
+                    value: "98.6",
+                    time: "2024-12-28"
+                }
+            },
+            malformed: {
+                source: "client_C",
+                payload: {
+                    metric: "sales",
+                    amount: "$5,234.50",  // String with currency
+                    timestamp: "12/28/2024"  // Different date format
+                }
+            }
+        };
+        
+        function loadTemplate() {
+            const templates = Object.keys(TEMPLATES);
+            const idx = Math.floor(Math.random() * templates.length);
+            document.getElementById('jsonInput').value = JSON.stringify(TEMPLATES[templates[idx]], null, 2);
+        }
+        
+        async function sendEvent() {
+            const json = document.getElementById('jsonInput').value;
+            const simulateFailure = document.getElementById('simulateFailure').checked;
+            const output = document.getElementById('submitOutput');
+            
+            try {
+                output.textContent = '⏳ Sending...';
+                
+                let url = '/ingest';
+                if (simulateFailure) {
+                    url += '?simulate_failure=true';
+                }
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: json
+                });
+                
+                const data = await response.json();
+                output.textContent = JSON.stringify(data, null, 2);
+                
+                // Refresh stats and events
+                setTimeout(() => {
+                    refreshStats();
+                    loadEvents();
+                }, 500);
+                
+            } catch (e) {
+                output.textContent = '❌ Error:\n' + e.message;
+            }
+        }
+        
+        async function loadAggregation() {
+            const output = document.getElementById('aggregateOutput');
+            const clientFilter = document.getElementById('clientFilter').value;
+            
+            try {
+                output.textContent = '⏳ Loading aggregation...';
+                
+                let url = '/aggregate';
+                if (clientFilter) {
+                    url += '?client=' + encodeURIComponent(clientFilter);
+                }
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                let text = 'AGGREGATION BY CLIENT\n' + '='.repeat(50) + '\n\n';
+                
+                if (Object.keys(data.summary).length === 0) {
+                    text += 'No data yet\n';
+                } else {
+                    for (const [client, stats] of Object.entries(data.summary)) {
+                        text += `Client: ${client}\n`;
+                        text += `  Count:   ${stats.count}\n`;
+                        text += `  Total:   ${stats.total || 0}\n`;
+                        text += `  Average: ${(stats.average || 0).toFixed(2)}\n`;
+                        text += `  Min:     ${stats.min || 0}\n`;
+                        text += `  Max:     ${stats.max || 0}\n`;
+                        text += '\n';
+                    }
+                }
+                
+                output.textContent = text;
+            } catch (e) {
+                output.textContent = '❌ Error: ' + e.message;
+            }
+        }
+        
+        async function loadEvents() {
+            const output = document.getElementById('eventsOutput');
+            const status = document.getElementById('statusFilter').value;
+            const limit = document.getElementById('eventLimit').value;
+            
+            try {
+                output.textContent = '⏳ Loading events...';
+                
+                let url = `/events?limit=${limit}`;
+                if (status) {
+                    url += `&status=${status}`;
+                }
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                let html = `<div style="margin-bottom: 10px; color: #666;">Found ${data.count} events</div>`;
+                
+                if (data.events.length === 0) {
+                    html += '<div style="color: #999;">No events found</div>';
+                } else {
+                    for (const evt of data.events) {
+                        const statusClass = `status-${evt.status}`;
+                        html += `
+                            <div class="event-item">
+                                <div class="event-item-header">
+                                    <span class="event-item-hash">${evt.event_hash}</span>
+                                    <span class="status-badge status-${evt.status}">${evt.status.toUpperCase()}</span>
+                                </div>
+                                <div class="event-item-details">
+                                    <strong>Client:</strong> ${evt.client_id}<br>
+                                    <strong>Metric:</strong> ${evt.metric || 'N/A'}<br>
+                                    <strong>Amount:</strong> ${evt.amount || 'N/A'}<br>
+                                    <strong>Timestamp:</strong> ${evt.timestamp || 'N/A'}
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+                
+                output.innerHTML = html;
+            } catch (e) {
+                output.textContent = '❌ Error: ' + e.message;
+            }
+        }
+        
+        async function refreshStats() {
+            try {
+                const response = await fetch('/stats');
+                const data = await response.json();
+                
+                document.getElementById('statTotal').textContent = data.total_events;
+                document.getElementById('statAmount').textContent = data.total_amount.toLocaleString();
+                document.getElementById('statClients').textContent = data.unique_clients;
+                document.getElementById('statDuplicates').textContent = data.duplicate_events_prevented;
+            } catch (e) {
+                console.error('Error refreshing stats:', e);
+            }
+        }
+        
+        async function clearDB() {
+            if (!confirm('⚠️ Are you sure? This will delete all events from the database.')) {
+                return;
+            }
+            alert('📝 To clear the database, run: python init_db.py');
+        }
+        
+        // Auto-refresh stats every 5 seconds
+        setInterval(refreshStats, 5000);
+        
+        // Initial load
+        window.addEventListener('load', () => {
+            refreshStats();
+            loadEvents();
+            loadTemplate();
+        });
+    </script>
+</html>
